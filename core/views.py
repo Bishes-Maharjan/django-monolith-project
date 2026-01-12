@@ -1,6 +1,8 @@
 from django.shortcuts import render
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from item.models import Item, Category
 from .forms import SignUpForm
 # Create your views here.
@@ -26,3 +28,14 @@ def signup(request):
     else:
         form = SignUpForm()
     return render(request, "core/signup.html", {"form": form})
+
+
+@login_required
+@require_POST
+def logout_view(request):
+    """Log the user out. This view only accepts POST requests.
+
+    It requires the user to be authenticated, logs them out and redirects to
+    the homepage (configured by `LOGOUT_REDIRECT_URL`)."""
+    logout(request)
+    return redirect("core:index")
